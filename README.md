@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 HEAD
 # Ride_dapp-Blockchain-and-cryptography-project
 For this project I create a website for booking ride and car ( This have some same function with Be, Grab, GSM, Uber,...) . But it have the diffirent way for managing money of user and driver that is by blockchain, it connect with demo wallet is Metamask. And in this project we use demo coin is ETH. 
@@ -112,3 +113,7 @@ After setting the variable, you can run the deployment with the Sepolia network:
 npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
 ```
 c068386 (Source code)
+=======
+# Ride_dapp-Blockchain-and-cryptography-project
+For this project I create a website for booking ride and car ( This have some same function with Be, Grab, GSM, Uber,...) . But it have the diffirent way for managing money of user and driver that is by blockchain, it connect with demo wallet is Metamask. And in this project we use demo coin is ETH. 
+>>>>>>> 3077aea6ed42c62b8e308abae3c35eb696b8ccaa
