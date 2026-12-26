@@ -49,11 +49,7 @@ wallet-signed in MetaMask on Sepolia; the backend never receives or stores a pri
 
 ### Authentication and authorization
 
-The API uses signed Bearer tokens. Login with `POST /api/auth/login`:
-
-```json
-{ "username": "admin", "password": "Admin123" }
-```
+The API uses signed Bearer tokens. Login with `POST /api/auth/login`
 
 Default local accounts are `admin / Admin123` with role `admin` and
 `viewer / Viewer123` with role `viewer`. Set `AUTH_SECRET`,
