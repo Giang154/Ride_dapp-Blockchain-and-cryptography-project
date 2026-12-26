@@ -1,0 +1,30 @@
+{
+  "drivers": [],
+  "rides": [],
+  "complaints": [],
+  "emergencies": [],
+  "auditLogs": [
+    {
+      "id": "b2f00b19-c4cb-4155-ae06-7871d139322a",
+      "createdAt": "2026-12-25T16:40:23.579Z",
+      "action": "server-structure-smoke-test",
+      "actor": "admin",
+      "metadata": {
+        "source": "local"
+      }
+    },
+    {
+      "id": "0a63261f-327c-43b9-844e-15be76d321aa",
+      "createdAt": "2026-12-25T15:45:19.239Z",
+      "action": "authorization smoke test",
+      "actor": "admin",
+      "metadata": {
+        "source": "api-test"
+      }
+    }
+  ],
+  "settings": {
+    "currency": "ETH",
+    "network": "hardhat-local"
+  }
+}

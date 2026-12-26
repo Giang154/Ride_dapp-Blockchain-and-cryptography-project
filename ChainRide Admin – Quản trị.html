@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChainRide Admin – Quản trị</title>
+<meta name="claude:search" content="Trang quản trị cho ứng dụng đi xe ChainRide: bảng điều khiển phân tích chuyến đi và dòng tiền escrow, xử lý tình huống khẩn cấp và khiếu nại, duyệt tài xế, chi trả tài xế bằng ví MetaMask trên mạng thử nghiệm Sepolia. Tông xanh lá và xanh chanh, có chế độ tối.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--frame:#8ab82a;--bg:#fafafa;--card:#fff;--ink:#1b1b1b;--mut:#5d625a;--line:#e3e6dc;--pri:#0b7a2b;--pri-ink:#fff;--lime:#a8dc2a;--coral:#f0584a;--red:#e5301f;--dark:#2b2b2b;--soft:#f1f5e6;--warn:#e0a100;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--frame:#4c6b12;--bg:#161a14;--card:#1f251c;--ink:#eef2e8;--mut:#a5ad9a;--line:#323a2d;--pri:#2fbf55;--pri-ink:#06210f;--soft:#27311f;--dark:#0e110c}}
+:root[data-theme="dark"]{--frame:#4c6b12;--bg:#161a14;--card:#1f251c;--ink:#eef2e8;--mut:#a5ad9a;--line:#323a2d;--pri:#2fbf55;--pri-ink:#06210f;--soft:#27311f;--dark:#0e110c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.5 "Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px}
+.shell{max-width:1180px;margin:0 auto;background:var(--bg);border-radius:18px;overflow:hidden}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 24px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:22px}.brand small{font-size:12px;background:var(--lime);color:#1b2b00;border-radius:999px;padding:2px 9px;font-weight:800}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:0 auto}
+nav button{border:0;background:transparent;color:var(--ink);padding:10px 16px;border-radius:999px;font:800 12.5px inherit;letter-spacing:.09em;text-transform:uppercase;cursor:pointer}
+nav button.on{background:var(--coral);color:#fff}
+nav i{font-style:normal;background:var(--red);color:#fff;border-radius:99px;padding:0 7px;margin-left:5px;font-size:11px}
+.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.btn{border:0;background:var(--pri);color:var(--pri-ink);padding:10px 18px;border-radius:999px;font:800 14px inherit;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}.btn.sm{padding:6px 13px;font-size:13px}
+.btn.bad{background:var(--red);color:#fff}.btn.coral{background:var(--coral);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lime);margin-right:7px}
+main{padding:8px 24px 28px}
+h1{font-size:34px;line-height:1.15;margin:8px 0 14px;font-weight:900;display:inline-block;background:linear-gradient(transparent 58%,var(--lime) 58%)}
+h2{margin:0 0 6px;font-size:19px;font-weight:800}h3{margin:0 0 8px;font-size:16px;font-weight:800}
+.mut{color:var(--mut);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card.alertc{border-left:6px solid var(--red)}.card.sosw{border-left:6px solid var(--warn)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi span{font-size:12.5px;font-weight:700;color:var(--mut);display:block}.kpi b{font-size:24px;font-weight:900;display:block;line-height:1.3}.kpi small{color:var(--mut);font-size:12.5px}
+.kpi .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#1b2b00;align-items:center;justify-content:center;font-weight:900;font-size:13px;margin-bottom:4px}
+.tag{display:inline-block;padding:2px 11px;border-radius:999px;font-size:12px;font-weight:800;background:var(--soft);color:var(--ink)}
+.tag.ok{background:var(--pri);color:var(--pri-ink)}.tag.bad{background:var(--red);color:#fff}.tag.warn{background:var(--warn);color:#201800}
+.kv{display:grid;grid-template-columns:104px 1fr;gap:3px 10px;font-size:14px;margin:8px 0}.kv>span:nth-child(odd){color:var(--mut)}
+input,select,textarea{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 14px inherit}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:10px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;margin:2px 0 6px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+svg.ch{width:100%;height:auto;display:block}
+.hb{display:grid;grid-template-columns:110px 1fr 104px;gap:8px;align-items:center;font-size:13.5px;margin:7px 0}.hb div{background:var(--soft);border-radius:99px;height:12px}.hb div i{display:block;height:12px;border-radius:99px;background:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-bottom:2px solid var(--line)}td{padding:9px 8px;border-bottom:1px solid var(--line)}.sc{overflow-x:auto}
+.banner{background:var(--red);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-weight:800}
+.banner .btn{background:#fff;color:var(--red)}
+.log{font-size:13px;color:var(--mut);margin:6px 0 0;padding-left:16px}
+.note{background:var(--soft);padding:9px 16px;font-size:14px;font-weight:700;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.login{max-width:420px;margin:30px auto;padding:0 12px}
+footer{background:var(--dark);color:#d8dccf;padding:22px 24px;display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;font-size:14px}
+footer h4{margin:0 0 4px;color:var(--lime);letter-spacing:.1em;font-size:12.5px;text-transform:uppercase}footer b{color:var(--lime);font-size:26px;font-weight:900}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--dark);color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;max-width:92vw;display:none;z-index:9}
+@media (max-width:700px){main,.top{padding-left:14px;padding-right:14px}h1{font-size:26px}nav{margin:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <header class="top"><div class="brand"><svg width="22" height="28" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 30 12 30s12-10 12-18.3C24 5.2 18.6 0 12 0z" fill="#e5301f"/><circle cx="12" cy="11.5" r="4.5" fill="#fff"/></svg>ChainRide <small>Admin</small></div><nav id="nav"></nav><div class="right" id="right"></div></header>
+ <div id="notice"></div>
+ <main id="app"></main>
+ <footer><div><h4>ChainRide Admin</h4>Đồ án sinh viên chạy trên mạng thử nghiệm Sepolia,<br>không dùng tiền thật.<br><button class="btn sm ghost" style="margin-top:8px;color:#fff;border-color:#fff" data-act="reset">Đặt lại dữ liệu mẫu</button></div><div><h4>Đường dây hỗ trợ</h4><b>1900 0000</b></div></footer>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const KEY="chainride:admin:v1",DAY=864e5,SEPOLIA="0xaa36a7";
+/* CÔNG THỨC CƯỚC (ETH): cước = base + perKm × km + perMin × phút. Giá trị dưới đây là tạm, hãy thay bằng công thức của web/hợp đồng ChainRide. */
+const FARE={base:0.0005,perMin:0.00005,perKm:{"Xe máy":0.00025,"Xe 4 chỗ":0.0004,"Xe điện 4 chỗ":0.00042,"Xe 7 chỗ":0.0005}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const vnd=n=>(Math.round(n*1e6)/1e6).toFixed(4).replace(".",",")+" ETH";
+const short=n=>(Math.round(n*1e6)/1e6).toFixed(n&&n<0.1?3:2).replace(".",",");
+const tm=t=>new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+const dt=t=>tm(t)+" · "+new Date(t).toLocaleDateString("vi-VN");
+const code=t=>"CR"+(1000+t.id);
+const agoT=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?"vừa xong":m<60?m+" phút trước":m<1440?Math.floor(m/60)+" giờ trước":Math.floor(m/1440)+" ngày trước"};
+const ago=t=>`<span class="ago" data-t="${t}">${agoT(t)}</span>`;
+const CT=["Tài xế đến trễ","Tài xế không đến","Tính sai cước","Thái độ không phù hợp","Lái xe nguy hiểm","Mất đồ trên xe","Hoàn tiền escrow","Khách không đến điểm đón"];
+const ET=["Tai nạn giao thông","Bị đe doạ / tấn công","Sự cố sức khoẻ","Tài xế đi sai lộ trình","Xe hỏng giữa đường","Khác"];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function seed(){
+ const r=rng(11),now=Date.now(),pick=a=>a[Math.floor(r()*a.length)];
+ const hex=n=>Array.from({length:n},()=>"0123456789abcdef"[Math.floor(r()*16)]).join("");
+ const D=[["Nguyễn Văn Hùng","0901 234 567","Xe 4 chỗ","Toyota Vios","30A-123.45","approved"],["Trần Thị Mai","0912 888 999","Xe điện 4 chỗ","VinFast VF e34","30H-678.90","approved"],["Phạm Quốc Bảo","0935 111 222","Xe máy","Honda SH 150","29F1-555.66","approved"],["Đỗ Thanh Sơn","0968 303 404","Xe máy","Yamaha Exciter","29B2-321.09","approved"],["Vũ Hải Yến","0983 707 808","Xe 7 chỗ","Mitsubishi Xpander","30K-112.33","approved"],["Lê Minh Tuấn","0977 321 654","Xe 4 chỗ","Kia Morning","30G-246.80","pending"],["Bùi Anh Dũng","0944 515 616","Xe máy","Honda Vision","29X3-808.18","pending"]];
+ const drivers=D.map((d,i)=>({id:i+1,name:d[0],phone:d[1],type:d[2],model:d[3],plate:d[4],status:d[5],lic:(i%2?"A2":"B2")+"-00"+(1000+i*37),wallet:"0x"+hex(40)}));
+ const P=["Hồ Gươm","Ga Hà Nội","Bến xe Mỹ Đình","Royal City","ĐH Bách khoa","Times City","Sân bay Nội Bài","Aeon Mall Long Biên","Vincom Bà Triệu","Công viên Thống Nhất"];
+ const N=["Nguyễn Thu Hà","Lê Quang Minh","Phạm Ngọc Anh","Trần Đức Long","Hoàng Mai Linh","Vũ Tiến Đạt","Đặng Khánh Vy","Bùi Gia Huy"];
+ const T=[["Xe máy",7000,.45,[3,4]],["Xe 4 chỗ",12000,.8,[1]],["Xe điện 4 chỗ",13000,.92,[2]],["Xe 7 chỗ",15000,1,[5]]];
+ let trips=[];
+ for(let d=29;d>=0;d--){const day=new Date(now-d*DAY),n=7+Math.floor(r()*7)+([0,6].includes(day.getDay())?4:0);
+  for(let k=0;k<n;k++){const u=r(),tp=T.find(x=>u<x[2]),km=Math.round((2+r()*12)*10)/10,mn=Math.round(km*2.8+2+r()*6);
+   const ts=d===0?now-r()*8*36e5-3e5:new Date(day.getFullYear(),day.getMonth(),day.getDate(),6+Math.floor(r()*16),Math.floor(r()*60)).getTime();
+   trips.push({ts,type:tp[0],km,min:mn,fare:Math.round((FARE.base+FARE.perKm[tp[0]]*km+FARE.perMin*mn)*1e5)/1e5,driver:pick(tp[3]),rider:pick(N),rphone:"09"+Math.floor(10000000+r()*89999999),from:pick(P),to:pick(P),status:r()<.9?"completed":"cancelled"})}}
+ trips.sort((a,b)=>a.ts-b.ts);trips.slice(-4).forEach((t,i)=>{t.status="active";t.ts=now-(40-i*10)*6e4});
+ trips.sort((a,b)=>a.ts-b.ts).forEach((t,i)=>{t.id=i+1;if(t.status==="completed"&&t.ts<now-2*DAY){t.paid=true;t.paidAt=t.ts+DAY*(1+r()*.4)}});
+ const act=trips.filter(t=>t.status==="active"),rec=trips.filter(t=>t.status==="completed"&&!t.paid).reverse();
+ const C=[[0,"Tài xế đến trễ","Trung bình","Khách","Tài xế đến muộn 20 phút, tôi bị trễ giờ làm.","new"],[1,"Tính sai cước","Cao","Khách","Cước hiển thị thấp hơn số tiền tài xế đòi thêm bằng tiền mặt.","new"],[2,"Thái độ không phù hợp","Trung bình","Khách","Tài xế nói chuyện cộc lằn và không chào hỏi.","handling"],[3,"Lái xe nguy hiểm","Cao","Khách","Tài xế vượt đèn đỏ và chạy quá tốc độ trên đường Láng.","new"],[4,"Mất đồ trên xe","Thấp","Khách","Tôi để quên một chiếc ba lô nhỏ màu đen ở ghế sau.","handling"],[5,"Khách không đến điểm đón","Thấp","Tài xế","Khách không có mặt tại điểm đón, tôi đã chờ 15 phút.","new"],[9,"Tài xế không đến","Cao","Khách","Tài xế nhận chuyến nhưng không đến, tôi phải đặt xe khác.","resolved"]];
+ const complaints=C.map((c,i)=>({id:i+1,tripId:rec[c[0]].id,type:c[1],pri:c[2],by:c[3],text:c[4],status:c[5],time:now-(i*47+12)*6e4,log:c[5]==="handling"?[{t:now-20*6e4,text:"Admin đã nhận xử lý và liên hệ tài xế."}]:c[5]==="resolved"?[{t:now-5*36e5,text:"Đã xác minh với hai bên, hoàn tiền cho khách."}]:[]}));
+ const E=[[0,"Tai nạn giao thông","critical","Ngã tư Phố Huế – Đại Cồ Việt, Hà Nội","Xe va chạm với xe máy, khách báo bị đau tay.","active",4,[]],[1,"Bị đe doạ / tấn công","high","Đường Láng, gần Ngã Tư Sở, Hà Nội","Khách nói tài xế đổi lộ trình và có lời lẽ đe doạ.","active",11,[]],[2,"Xe hỏng giữa đường","high","Đường Nguyễn Trãi, Thanh Xuân, Hà Nội","Xe chết máy, khách đang đứng chờ bên lề đường.","handling",35,[{t:now-30*6e4,text:"Admin nhận xử lý, đã gọi tài xế."},{t:now-26*6e4,text:"Đã điều xe thay thế."}]],[6,"Sự cố sức khoẻ","high","Phố Tây Sơn, Đống Đa, Hà Nội","Khách thấy chóng mặt trong chuyến đi.","done",190,[{t:now-185*6e4,text:"Đã báo 115, khách được đưa tới bệnh viện."},{t:now-170*6e4,text:"Đóng ca: khách ổn định."}]]];
+ const emg=E.map((e,i)=>({id:i+1,tripId:(e[5]==="done"?rec[e[0]]:act[e[0]]).id,type:e[1],sev:e[2],loc:e[3],text:e[4],status:e[5],time:now-e[6]*6e4,log:e[7]}));
+ return{v:2,drivers,trips,complaints,emg,activity:[],seq:100};
+}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S||S.v!==2)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let tab="dash",range=14,form="",authed=false,W={addr:"",chain:"",bal:"",sim:false},lastSig="";
+try{authed=sessionStorage.getItem("cr:adm")==="1"}catch{}
+const tripOf=id=>S.trips.find(t=>t.id===id),drvOf=id=>S.drivers.find(d=>d.id===id);
+const held=()=>new Set(S.complaints.filter(c=>c.status!=="resolved").map(c=>c.tripId));
+const adminName=()=>W.addr?W.addr.slice(0,6)+"…"+W.addr.slice(-4):"admin";
+function log(arr,text){arr.push({t:Date.now(),text:text+" ("+adminName()+")"})}
+function act(text){S.activity.push({t:Date.now(),text:text+(lastSig?" · ký "+lastSig.slice(0,10)+"…":"")});lastSig=""}
+function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4200)}
+
+/* ---------- ví MetaMask ---------- */
+const CHAINS={"0xaa36a7":"Sepolia","0x1":"Ethereum Mainnet"};
+async function readWallet(addr){W.addr=addr;W.sim=false;W.chain=await window.ethereum.request({method:"eth_chainId"});
+ try{W.bal=(parseInt(await window.ethereum.request({method:"eth_getBalance",params:[addr,"latest"]}),16)/1e18).toFixed(3).replace(".",",")}catch{W.bal=""}}
+async function connect(){
+ if(!window.ethereum){$("notice").innerHTML=`<div class="note"><span>Không tìm thấy MetaMask trong trình duyệt này. Hãy cài tiện ích MetaMask rồi tải lại trang.</span><button class="btn sm" data-act="sim">Dùng ví giả lập để xem thử</button></div>`;return}
+ try{const a=await window.ethereum.request({method:"eth_requestAccounts"});await readWallet(a[0]);$("notice").innerHTML="";toast("Đã kết nối ví quản trị.")}catch{toast("Bạn đã từ chối kết nối ví.")}
+}
+async function auth(text){
+ if(!W.addr){toast("Cần kết nối ví MetaMask của admin để thực hiện thao tác này.");return false}
+ if(W.chain!==SEPOLIA){toast("Hãy chuyển ví sang mạng Sepolia (mạng thử nghiệm).");return false}
+ if(W.sim){lastSig="0xsim"+Date.now().toString(16);return true}
+ const msg=`ChainRide Admin\n${text}\nThời gian: ${new Date().toISOString()}`;
+ try{lastSig=await window.ethereum.request({method:"personal_sign",params:["0x"+Array.from(new TextEncoder().encode(msg),b=>b.toString(16).padStart(2,"0")).join(""),W.addr]});return true}
+ catch{toast("Bạn đã huỷ ký xác nhận.");return false}
+}
+if(window.ethereum?.on){window.ethereum.on("accountsChanged",a=>{if(!a.length){W={addr:"",chain:"",bal:"",sim:false}}else readWallet(a[0]).then(head);head()});window.ethereum.on("chainChanged",c=>{W.chain=c;head()})}
+
+/* ---------- biểu đồ ---------- */
+function chart(labels,series,stack,fmt){
+ const Wd=680,H=220,L=40,B=26,T=10,pw=Wd-L-6,ph=H-B-T,n=labels.length;let max=0;
+ for(let i=0;i<n;i++){const v=series.map(s=>s.v[i]);max=Math.max(max,stack?v.reduce((a,b)=>a+b,0):Math.max(...v))}
+ const raw=(max||1)/4,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(m=>m*mag>=raw)*mag;max=Math.ceil((max||1)/step)*step;
+ let g="",x0=i=>L+pw/n*i,y=v=>T+ph-ph*v/max;
+ for(let v=0;v<=max+1e-9;v+=step)g+=`<line x1="${L}" x2="${Wd-6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${fmt(v)}</text>`;
+ const gw=pw/n;
+ for(let i=0;i<n;i++){let acc=0;const bw=stack?gw*.62:gw*.72/series.length,bx=stack?x0(i)+gw*.19:x0(i)+gw*.14;
+  series.forEach((s,k)=>{const v=s.v[i],hgt=ph*v/max,x=stack?bx:bx+k*bw,yy=stack?y(acc+v):y(v);acc+=v;if(v>0)g+=`<rect x="${x}" y="${yy}" width="${Math.max(bw-1,1)}" height="${hgt}" rx="2" fill="${s.c}"><title>${labels[i]} · ${s.n}: ${fmt===short?vnd(v):v}</title></rect>`});
+  if(i%Math.ceil(n/8)===0||i===n-1)g+=`<text x="${x0(i)+gw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${labels[i]}</text>`}
+ return `<div class="leg">${series.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join("")}</div><svg class="ch" viewBox="0 0 ${Wd} ${H}" role="img">${g}</svg>`}
+const dk=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const daysArr=n=>Array.from({length:n},(_,i)=>dk(Date.now()-(n-1-i)*DAY));
+
+/* ---------- Tổng quan ---------- */
+function dash(){
+ const ds=daysArr(range),ws=ds[0],T=S.trips,inW=T.filter(t=>t.ts>=ws),idx=t=>ds.indexOf(dk(t));
+ const done=inW.filter(t=>t.status==="completed"),canc=inW.filter(t=>t.status==="cancelled"),actv=inW.filter(t=>t.status==="active");
+ const sum=a=>a.reduce((s,t)=>s+t.fare,0),refd=t=>t.status==="cancelled"||t.refunded;
+ const collected=sum(inW),paidW=sum(T.filter(t=>t.paid&&!t.refunded&&t.paidAt>=ws)),refW=sum(inW.filter(refd));
+ const H=held(),pend=sum(T.filter(t=>t.status==="completed"&&!t.paid&&!t.refunded&&!H.has(t.id))),hold=sum(T.filter(t=>t.status==="completed"&&!t.paid&&!t.refunded&&H.has(t.id)));
+ const escrow=sum(T)-sum(T.filter(t=>t.paid&&!t.refunded))-sum(T.filter(refd));
+ const K=[["Tổng số chuyến",inW.length,`${done.length} hoàn thành · ${canc.length} huỷ · ${actv.length} đang chạy`],["Tỷ lệ hoàn thành",inW.length?Math.round(done.length/(done.length+canc.length||1)*100)+"%":"–","Không tính chuyến đang chạy"],["Tiền thu vào",vnd(collected),"Đã ký quỹ vào hợp đồng escrow"],["Đã chi trả tài xế",vnd(paidW),"0% hoa hồng, tài xế giữ trọn cước"],["Chờ chi trả",vnd(pend),hold?`Tạm giữ do khiếu nại: ${vnd(hold)}`:"Không có khoản tạm giữ"],["Đang giữ trong escrow",vnd(escrow),"Tổng, không phụ thuộc kỳ xem"],["Đã hoàn cho khách",vnd(refW),`${canc.length} chuyến huỷ + hoàn thủ công`],["Cước trung bình",done.length?vnd(sum(done)/done.length):"–",done.length?`${(done.reduce((s,t)=>s+t.km,0)/done.length).toFixed(1)} km / chuyến`:""]];
+ const lab=ds.map(d=>{const x=new Date(d);return x.getDate()+"/"+(x.getMonth()+1)}),z=()=>ds.map(()=>0);
+ const a=z(),b=z(),c=z(),col=z(),pd=z(),rf=z();
+ inW.forEach(t=>{const i=idx(t);if(i<0)return;(t.status==="completed"?a:t.status==="cancelled"?b:c)[i]++;col[i]+=t.fare;if(refd(t))rf[i]+=t.fare});
+ T.forEach(t=>{if(t.paid&&!t.refunded){const i=idx({ts:t.paidAt});if(i>=0)pd[i]+=t.fare}});
+ const types=["Xe máy","Xe 4 chỗ","Xe điện 4 chỗ","Xe 7 chỗ"].map(n=>[n,done.filter(t=>t.type===n)]),mx=Math.max(...types.map(x=>sum(x[1])),1);
+ const emA=S.emg.filter(e=>e.status!=="done"),emN=S.emg.filter(e=>e.status==="active").length;
+ const top=S.drivers.filter(d=>d.status==="approved"||d.status==="suspended").map(d=>({d,n:done.filter(t=>t.driver===d.id).length,earn:sum(done.filter(t=>t.driver===d.id))})).sort((x,y)=>y.earn-x.earn).slice(0,5);
+ return `${emN?`<div class="banner"><span>🚨 ${emN} tình huống khẩn cấp đang chờ xử lý</span><button class="btn sm" data-act="tab" data-v="emg">Xử lý ngay</button></div>`:""}
+ <div class="row"><h1>Bảng điều khiển</h1><label style="width:180px;margin:0">Kỳ xem<select id="rg" data-act="range">${[7,14,30].map(n=>`<option value="${n}" ${n===range?"selected":""}>${n} ngày gần nhất</option>`).join("")}</select></label></div>
+ <p class="mut" style="margin:0 0 10px">Mọi số tiền tính bằng ETH trên mạng thử nghiệm Sepolia. Cước = phí mở chuyến + giá mỗi km × số km + giá mỗi phút × số phút.</p><div class="grid">${K.map((k,i)=>`<div class="kpi"><span class="num">${i+1}</span><span>${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join("")}</div>
+ <div class="g2" style="margin-top:12px"><div class="card"><h3>Số chuyến mỗi ngày</h3>${chart(lab,[{n:"Hoàn thành",c:"#0b7a2b",v:a},{n:"Đã huỷ",c:"#f0584a",v:b},{n:"Đang chạy",c:"#a8dc2a",v:c}],true,v=>v)}</div>
+ <div class="card"><h3>Dòng tiền mỗi ngày (ETH)</h3>${chart(lab,[{n:"Thu vào escrow",c:"#0b7a2b",v:col},{n:"Chi trả tài xế",c:"#a8dc2a",v:pd},{n:"Hoàn khách",c:"#f0584a",v:rf}],false,short)}</div></div>
+ <div class="g2"><div class="card"><h3>Doanh thu theo loại xe (ETH)</h3>${types.map(([n,l])=>`<div class="hb"><span>${n}</span><div><i style="width:${sum(l)/mx*100}%"></i></div><b>${short(sum(l))} ETH</b></div>`).join("")}<p class="mut" style="margin:6px 0 0">Chỉ tính chuyến hoàn thành trong kỳ.</p></div>
+ <div class="card"><h3>Tài xế doanh thu cao nhất</h3><div class="sc"><table><tr><th>Tài xế</th><th>Chuyến</th><th>Doanh thu</th></tr>${top.map(x=>`<tr><td>${esc(x.d.name)}</td><td>${x.n}</td><td>${vnd(x.earn)}</td></tr>`).join("")}</table></div></div></div>
+ <div class="g2"><div class="card"><h3>Việc cần xử lý</h3><div class="kv"><span>Khẩn cấp</span><b>${emA.length} ca đang mở</b><span>Khiếu nại</span><b>${S.complaints.filter(c=>c.status!=="resolved").length} ca đang mở</b><span>Hồ sơ tài xế</span><b>${S.drivers.filter(d=>d.status==="pending").length} chờ duyệt</b></div></div>
+ <div class="card"><h3>Hoạt động gần đây</h3>${S.activity.length?`<ul class="log" style="padding-left:18px">${S.activity.slice(-6).reverse().map(x=>`<li>${tm(x.t)} – ${esc(x.text)}</li>`).join("")}</ul>`:`<p class="mut" style="margin:0">Chưa có thao tác nào. Các thao tác tiền và duyệt tài xế sẽ được ghi lại ở đây.</p>`}</div></div>`}
+
+/* ---------- Khẩn cấp ---------- */
+const SEV={critical:["Nghiêm trọng","bad"],high:["Cao","warn"]},EST={active:["Chờ xử lý","bad"],handling:["Đang xử lý","warn"],done:["Đã đóng ca","ok"]};
+function who(t){const d=drvOf(t.driver);return `<div class="kv"><span>Chuyến</span><b>${code(t)} · ${esc(t.from)} → ${esc(t.to)} · ${t.type}</b><span>Tài xế</span><span>${esc(d.name)} · <a href="tel:${d.phone.replace(/\s/g,"")}">${d.phone}</a> · ${esc(d.model)} ${d.plate}</span><span>Khách</span><span>${esc(t.rider)} · <a href="tel:${t.rphone}">${t.rphone}</a></span></div>`}
+const logs=a=>a.length?`<ul class="log">${a.map(x=>`<li>${tm(x.t)} – ${esc(x.text)}</li>`).join("")}</ul>`:"";
+function emg(){
+ const o={active:0,handling:1,done:2},L=S.emg.slice().sort((a,b)=>o[a.status]-o[b.status]||(a.sev==="critical"?0:1)-(b.sev==="critical"?0:1)||b.time-a.time);
+ return `<div class="row"><h1>Tình huống khẩn cấp</h1><button class="btn coral" data-act="showform" data-k="emg">+ Ghi nhận cuộc gọi</button></div>
+ <p class="mut">Nếu có người bị thương hoặc nguy hiểm tính mạng, gọi ngay 113 (Công an), 114 (Cứu hoả, cứu nạn) hoặc 115 (Cấp cứu) rồi ghi nhật ký tại đây.</p>${form==="emg"?formHtml("emg"):""}
+ ${L.map(e=>{const t=tripOf(e.tripId),d=drvOf(t.driver),sv=SEV[e.sev],st=EST[e.status];return `<div class="card ${e.status==="done"?"":"alertc"}"><div class="row"><b style="font-size:17px">🚨 ${e.type}</b><span><span class="tag ${sv[1]}">${sv[0]}</span> <span class="tag ${st[1]}">${st[0]}</span> <span class="mut">${ago(e.time)}</span></span></div>
+ ${who(t)}<div class="kv"><span>Vị trí GPS</span><span>${esc(e.loc)}</span><span>Mô tả</span><span>${esc(e.text)}</span></div>${logs(e.log)}
+ ${e.status==="done"?"":`<div class="row" style="margin-top:10px"><div class="row">${e.status==="active"?`<button class="btn sm" data-act="etake" data-id="${e.id}">Nhận xử lý</button>`:""}<a class="btn sm ghost" href="tel:${d.phone.replace(/\s/g,"")}">Gọi tài xế</a><a class="btn sm ghost" href="tel:${t.rphone}">Gọi khách</a>
+ ${[["113","Công an"],["114","Cứu hoả"],["115","Cấp cứu"]].map(s=>`<button class="btn sm ghost" data-act="svc" data-id="${e.id}" data-s="${s[0]} ${s[1]}">Đã báo ${s[0]}</button>`).join("")}<button class="btn sm bad" data-act="susp" data-id="${d.id}">${d.status==="suspended"?"Mở khoá tài xế":"Tạm khoá tài xế"}</button></div></div>
+ <div class="row" style="margin-top:8px"><input id="n${e.id}" placeholder="Ghi chú / kết quả xử lý" style="flex:1;min-width:200px"><button class="btn sm ghost" data-act="enote" data-id="${e.id}">Ghi nhật ký</button><button class="btn sm" data-act="edone" data-id="${e.id}">Đóng ca</button></div>`}</div>`}).join("")}`}
+
+/* ---------- Khiếu nại ---------- */
+const PRI={"Thấp":"","Trung bình":"warn","Cao":"bad"},CST={new:["Mới","bad"],handling:["Đang xử lý","warn"],resolved:["Đã giải quyết","ok"]};
+function cmp(){
+ const o={new:0,handling:1,resolved:2},p={"Cao":0,"Trung bình":1,"Thấp":2},L=S.complaints.slice().sort((a,b)=>o[a.status]-o[b.status]||p[a.pri]-p[b.pri]||b.time-a.time);
+ return `<div class="row"><h1>Khiếu nại</h1><button class="btn coral" data-act="showform" data-k="cmp">+ Ghi nhận cuộc gọi</button></div>${form==="cmp"?formHtml("cmp"):""}
+ ${L.map(c=>{const t=tripOf(c.tripId),st=CST[c.status],fin=t.paid||t.refunded||t.status==="cancelled",rel=t.status==="completed"&&!fin,d=drvOf(t.driver);
+ return `<div class="card"><div class="row"><b style="font-size:17px">${c.type}</b><span><span class="tag ${PRI[c.pri]}">Ưu tiên: ${c.pri}</span> <span class="tag ${st[1]}">${st[0]}</span> <span class="mut">${c.by} · ${ago(c.time)}</span></span></div>${who(t)}
+ <div class="kv"><span>Nội dung</span><span>${esc(c.text)}</span><span>Số tiền</span><span>${vnd(t.fare)} · ${t.paid?"đã chi trả tài xế":t.refunded||t.status==="cancelled"?"đã hoàn khách":"đang giữ trong escrow"}</span></div>${logs(c.log)}
+ ${c.status==="resolved"?"":`<div class="row" style="margin-top:10px"><div class="row">${c.status==="new"?`<button class="btn sm" data-act="ctake" data-id="${c.id}">Nhận xử lý</button>`:""}<button class="btn sm ghost" data-act="refund" data-id="${c.id}" ${rel?"":"disabled"}>Hoàn tiền cho khách</button><button class="btn sm ghost" data-act="release" data-id="${c.id}" ${rel?"":"disabled"}>Chi trả cho tài xế</button><button class="btn sm bad" data-act="susp" data-id="${d.id}">${d.status==="suspended"?"Mở khoá tài xế":"Tạm khoá tài xế"}</button></div></div>
+ <div class="row" style="margin-top:8px"><input id="n${c.id}" placeholder="Ghi chú / kết quả xử lý" style="flex:1;min-width:200px"><button class="btn sm ghost" data-act="cnote" data-id="${c.id}">Ghi nhật ký</button><button class="btn sm" data-act="cdone" data-id="${c.id}">Đóng khiếu nại</button></div>`}</div>`}).join("")}`}
+
+function formHtml(k){const e=k==="emg";return `<div class="card"><h3>Ghi nhận cuộc gọi ${e?"khẩn cấp":"khiếu nại"}</h3><div class="grid"><label>Mã chuyến<input id="fc" placeholder="Ví dụ CR${1000+S.trips.length}"></label><label>Loại sự việc<select id="ft">${(e?ET:CT).map(x=>`<option>${x}</option>`).join("")}</select></label>
+ <label>${e?"Mức độ":"Ưu tiên"}<select id="fp">${e?`<option value="critical">Nghiêm trọng</option><option value="high">Cao</option>`:`<option>Thấp</option><option selected>Trung bình</option><option>Cao</option>`}</select></label>${e?`<label>Vị trí<input id="fl" placeholder="Địa chỉ hoặc tên đường"></label>`:""}</div>
+ <label>Mô tả<textarea id="fd" rows="2"></textarea></label><button class="btn sm" data-act="saveform" data-k="${k}">Tạo ca</button> <button class="btn sm ghost" data-act="showform" data-k="">Huỷ</button></div>`}
+
+/* ---------- Tài xế & chi trả ---------- */
+const DST={approved:["Đã duyệt","ok"],pending:["Chờ duyệt","warn"],rejected:["Từ chối","bad"],suspended:["Tạm khoá","bad"]};
+function payable(d){const H=held();return S.trips.filter(t=>t.driver===d.id&&t.status==="completed"&&!t.paid&&!t.refunded&&!H.has(t.id))}
+function drivers(){
+ const pend=S.drivers.filter(d=>d.status==="pending"),rest=S.drivers.filter(d=>d.status!=="pending"&&d.status!=="rejected"),sum=a=>a.reduce((s,t)=>s+t.fare,0);
+ return `<h1>Tài xế &amp; chi trả</h1><h2>Hồ sơ chờ duyệt (${pend.length})</h2>
+ ${pend.length?pend.map(d=>`<div class="card"><div class="row"><div><b style="font-size:17px">${esc(d.name)}</b> <span class="tag warn">Chờ duyệt</span><div class="mut">${d.phone} · GPLX ${d.lic} · ${d.type} ${esc(d.model)} · ${d.plate}</div><div class="mut">Hồ sơ gồm: CCCD, bằng lái, giấy đăng kiểm · Ví nhận tiền ${d.wallet.slice(0,8)}…${d.wallet.slice(-4)}</div></div>
+ <div class="row"><button class="btn sm" data-act="appr" data-id="${d.id}">Phê duyệt</button><button class="btn sm bad" data-act="rej" data-id="${d.id}">Từ chối</button></div></div></div>`).join(""):`<div class="card mut">Không có hồ sơ nào đang chờ duyệt.</div>`}
+ <h2 style="margin-top:18px">Tài xế và chi trả</h2><div class="card sc"><table><tr><th>Tài xế</th><th>Xe</th><th>Trạng thái</th><th>Ví nhận tiền</th><th>Chờ chi trả</th><th></th></tr>
+ ${rest.map(d=>{const p=payable(d),amt=sum(p),st=DST[d.status];return `<tr><td><b>${esc(d.name)}</b><div class="mut">${d.phone}</div></td><td>${d.type}<div class="mut">${d.plate}</div></td><td><span class="tag ${st[1]}">${st[0]}</span></td><td class="mut">${d.wallet.slice(0,6)}…${d.wallet.slice(-4)}</td><td><b>${vnd(amt)}</b><div class="mut">${p.length} chuyến</div></td>
+ <td><button class="btn sm" data-act="payout" data-id="${d.id}" ${amt&&d.status==="approved"?"":"disabled"}>Chi trả</button></td></tr>`}).join("")}</table></div>
+ <p class="mut">Cước các chuyến đang có khiếu nại mở sẽ được tạm giữ, không nằm trong khoản chờ chi trả. Mỗi lần duyệt hoặc chi trả cần ký xác nhận bằng ví MetaMask của admin. Bản chạy thử này chỉ ghi nhận chữ ký, việc chuyển tiền thật do hợp đồng escrow thực hiện.</p>`}
+
+/* ---------- khung trang ---------- */
+function loginHtml(msg){return `<div class="login"><h1>Đăng nhập quản trị</h1><div class="card"><label>Tên đăng nhập<input id="au" autocomplete="username"></label><label>Mật khẩu<input id="ap" type="password" autocomplete="current-password"></label>
+ <p class="mut" role="alert" style="color:var(--red);min-height:20px;margin:0 0 8px">${msg||""}</p><button class="btn" style="width:100%" data-act="login">Đăng nhập</button><p class="mut" style="margin:10px 0 0">Tài khoản thử: admin / Admin123. Bản thật phải kiểm tra phía máy chủ hoặc bằng chữ ký ví.</p></div></div>`}
+function head(){
+ if(!authed){$("nav").innerHTML="";$("right").innerHTML="";return}
+ const em=S.emg.filter(e=>e.status!=="done").length,cm=S.complaints.filter(c=>c.status!=="resolved").length,dp=S.drivers.filter(d=>d.status==="pending").length;
+ $("nav").innerHTML=[["dash","Tổng quan",0],["emg","Khẩn cấp",em],["cmp","Khiếu nại",cm],["drv","Tài xế",dp]].map(([k,t,n])=>`<button class="${tab===k?"on":""}" data-act="tab" data-v="${k}">${t}${n?`<i>${n}</i>`:""}</button>`).join("");
+ const wrong=W.addr&&W.chain!==SEPOLIA;
+ $("right").innerHTML=(!W.addr?`<button class="btn" data-act="wallet">Kết nối ví</button>`:wrong?`<button class="btn coral" data-act="chain">Sai mạng · chuyển sang Sepolia</button>`:`<button class="btn ghost" data-act="wallet" title="Bấm để ngắt kết nối"><span class="dot"></span>${W.sim?"Ví giả lập":adminName()} · ${CHAINS[W.chain]||W.chain}${W.bal?" · "+W.bal+" ETH":""}</button>`)+`<button class="btn ghost" data-act="logout">Đăng xuất</button>`}
+function render(){head();$("app").innerHTML=!authed?loginHtml(render.msg):tab==="dash"?dash():tab==="emg"?emg():tab==="cmp"?cmp():drivers();render.msg=""}
+
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.act,id=+b.dataset.id,v=i=>($(i)?.value||"").trim();
+ if(a==="tab"){tab=b.dataset.v;form=""}
+ else if(a==="login"){if(v("au")==="admin"&&$("ap").value==="Admin123"){authed=true;try{sessionStorage.setItem("cr:adm","1")}catch{}}else{render.msg="Sai tên đăng nhập hoặc mật khẩu.";}}
+ else if(a==="logout"){authed=false;W={addr:"",chain:"",bal:"",sim:false};try{sessionStorage.removeItem("cr:adm")}catch{}}
+ else if(a==="wallet"){if(W.addr){W={addr:"",chain:"",bal:"",sim:false}}else await connect()}
+ else if(a==="sim"){W={addr:"0xA11CE00000000000000000000000000000AD0001",chain:SEPOLIA,bal:"1,000",sim:true};$("notice").innerHTML=""}
+ else if(a==="chain"){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:SEPOLIA}]});W.chain=SEPOLIA}catch{toast("Không chuyển được mạng, hãy chọn Sepolia trong MetaMask.")}}
+ else if(a==="showform")form=b.dataset.k;
+ else if(a==="saveform"){const k=b.dataset.k,t=S.trips.find(x=>code(x)===v("fc").toUpperCase());if(!t||!v("fd")){toast("Cần mã chuyến hợp lệ và mô tả sự việc.");return}
+  if(k==="emg")S.emg.push({id:S.seq++,tripId:t.id,type:$("ft").value,sev:$("fp").value,loc:v("fl")||"Chưa rõ",text:v("fd"),status:"active",time:Date.now(),log:[]});
+  else S.complaints.push({id:S.seq++,tripId:t.id,type:$("ft").value,pri:$("fp").value,by:"Cuộc gọi hotline",text:v("fd"),status:"new",time:Date.now(),log:[]});form="";toast("Đã tạo ca mới.")}
+ else if(a==="etake"){const x=S.emg.find(z=>z.id===id);x.status="handling";log(x.log,"Nhận xử lý")}
+ else if(a==="svc"){log(S.emg.find(z=>z.id===id).log,"Đã báo "+b.dataset.s)}
+ else if(a==="enote"||a==="cnote"){const x=(a==="enote"?S.emg:S.complaints).find(z=>z.id===id);if(!v("n"+id)){toast("Vui lòng nhập ghi chú.");return}log(x.log,v("n"+id))}
+ else if(a==="edone"||a==="cdone"){const x=(a==="edone"?S.emg:S.complaints).find(z=>z.id===id);if(!v("n"+id)){toast("Vui lòng nhập ghi chú kết quả trước khi đóng.");return}log(x.log,"Kết quả: "+v("n"+id));x.status=a==="edone"?"done":"resolved"}
+ else if(a==="ctake"){const x=S.complaints.find(z=>z.id===id);x.status="handling";log(x.log,"Nhận xử lý")}
+ else if(a==="refund"||a==="release"){const c=S.complaints.find(z=>z.id===id),t=tripOf(c.tripId),rf=a==="refund";
+  if(!await auth(`${rf?"Hoàn":"Chi trả"} ${vnd(t.fare)} – chuyến ${code(t)}`))return;
+  if(rf){t.refunded=true;t.refAt=Date.now()}else{t.paid=true;t.paidAt=Date.now()}
+  log(c.log,(rf?"Hoàn ":"Chi trả ")+vnd(t.fare)+(rf?" cho khách":" cho tài xế"));act((rf?"Hoàn ":"Chi trả ")+vnd(t.fare)+" – chuyến "+code(t));toast("Đã ký xác nhận và ghi nhận.")}
+ else if(a==="susp"){const d=drvOf(id),on=d.status!=="suspended";if(!await auth(`${on?"Tạm khoá":"Mở khoá"} tài xế ${d.name}`))return;d.status=on?"suspended":"approved";act((on?"Tạm khoá ":"Mở khoá ")+"tài xế "+d.name);toast(on?"Đã tạm khoá tài xế.":"Đã mở khoá tài xế.")}
+ else if(a==="appr"||a==="rej"){const d=drvOf(id),ok=a==="appr";if(!await auth(`${ok?"Phê duyệt":"Từ chối"} hồ sơ tài xế ${d.name} (${d.wallet})`))return;d.status=ok?"approved":"rejected";act((ok?"Phê duyệt":"Từ chối")+" hồ sơ "+d.name);toast(ok?"Đã phê duyệt tài xế.":"Đã từ chối hồ sơ.")}
+ else if(a==="payout"){const d=drvOf(id),p=payable(d),amt=p.reduce((s,t)=>s+t.fare,0);if(!await auth(`Chi trả ${vnd(amt)} (${p.length} chuyến) tới ví ${d.wallet} của ${d.name}`))return;
+  p.forEach(t=>{t.paid=true;t.paidAt=Date.now()});act(`Chi trả ${vnd(amt)} cho ${d.name}`);toast("Đã ký xác nhận chi trả.")}
+ else if(a==="reset"){if(!window.rsArm){window.rsArm=1;setTimeout(()=>window.rsArm=0,4000);toast("Bấm lần nữa để đặt lại dữ liệu mẫu.");return}window.rsArm=0;S=seed();toast("Đã đặt lại dữ liệu mẫu.")}
+ save();render()});
+document.addEventListener("change",e=>{if(e.target.dataset.act==="range"){range=+e.target.value;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!authed&&(e.target.id==="au"||e.target.id==="ap"))document.querySelector('[data-act="login"]').click()});
+setInterval(()=>document.querySelectorAll(".ago").forEach(s=>s.textContent=agoT(+s.dataset.t)),30000);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+/* Trang chủ kiểu template: trang trắng trên nền xanh chanh, tiêu đề có dải xanh, chấm số, viền đậm.
+   Mọi selector bắt đầu bằng .lp để không bị App.css ghi đè. */
+.lp {
+  --pad: clamp(24px, 4vw, 72px);
+  flex: 1; display: flex; flex-direction: column; color: var(--ink);
+}
+.lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
+.lp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.lp .muted { color: var(--muted); font-size: .88rem; }
+
+/* Mỗi trang là một màn hình; phần chân trang nằm sát đáy */
+.lp-main { flex: 1; display: flex; padding: 0 var(--pad); animation: lp-in .3s ease-out; }
+.lp-main > section { width: 100%; align-self: center; padding: 28px 0; }
+@keyframes lp-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Tiêu đề có dải xanh chanh (như template) ---------- */
+.lp h1.band {
+  display: block; width: fit-content; max-width: calc(100% + var(--pad));
+  margin: 0 0 22px calc(-1 * var(--pad)); padding-left: var(--pad); padding-right: 12px;
+  font-size: clamp(2rem, min(3.5vw, 6.2vh), 3.5rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; color: var(--ink);
+  background: linear-gradient(transparent 40%, var(--lime) 40% 90%, transparent 90%);
+}
+.lp h3 { margin: 0 0 6px; font-size: 1.1rem; font-weight: 800; color: var(--ink); }
+.lp .lp-text { margin: 0 0 20px; max-width: 58ch; font-size: .98rem; line-height: 1.65; color: #4a4a4a; }
+
+/* ---------- Chấm số 1 2 3 4 ---------- */
+.lp .lp-points { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; counter-reset: n; max-width: 640px; }
+.lp .lp-points li { display: flex; gap: 12px; align-items: flex-start; counter-increment: n; }
+.lp .lp-points li::before, .lp .lp-flow li::before {
+  content: counter(n); flex: none; width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--lime); color: var(--ink); font-weight: 800;
+}
+.lp .lp-points b { display: block; font-size: .95rem; line-height: 1.3; }
+.lp .lp-points span { display: block; font-size: .85rem; line-height: 1.45; color: var(--muted); }
+
+/* ---------- Nút ---------- */
+.lp .lp-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.lp .lp-cta button, .lp .btn {
+  display: inline-block; cursor: pointer; font: inherit; font-weight: 700; font-size: .92rem; text-decoration: none;
+  padding: 12px 26px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink);
+  transition: background .15s, color .15s;
+}
+.lp .lp-cta button:hover, .lp .btn:hover { background: var(--ink); color: #fff; }
+.lp .lp-cta button.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.lp .lp-cta button.primary:hover { background: var(--green-d); border-color: var(--green-d); }
+.lp .lp-cta button:focus-visible, .lp .btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+
+/* ---------- Bố cục hai cột ---------- */
+.lp .lp-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.lp .lp-art svg { display: block; width: 100%; height: auto; max-height: min(540px, 66vh); }
+.lp .lp-stack { display: flex; flex-direction: column; gap: 8px; }
+.lp .lp-head .lp-text { max-width: 70ch; }
+.lp .lp-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+
+/* Thẻ viền đậm có bóng lệch màu xanh chanh */
+.lp .lp-card { background: #fff; border: 2px solid var(--ink); border-radius: 18px; padding: 22px; box-shadow: 6px 6px 0 var(--lime); }
+
+/* ---------- About ---------- */
+.lp .lp-about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px 48px; align-items: center; }
+.lp .lp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; margin: 0; padding-top: 18px; border-top: 3px dashed var(--lime); }
+.lp .lp-stats div { display: flex; flex-direction: column-reverse; gap: 2px; }
+.lp .lp-stats dt { font-size: .8rem; line-height: 1.3; color: var(--muted); }
+.lp .lp-stats dd { margin: 0; font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+.lp .lp-flow { grid-column: 1 / -1; list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; counter-reset: n; }
+.lp .lp-flow li { position: relative; counter-increment: n; padding-top: 46px; }
+.lp .lp-flow li::before { position: absolute; top: 0; left: 0; }
+.lp .lp-flow li:not(:last-child)::after { content: ""; position: absolute; top: 16px; left: 46px; right: -12px; border-top: 3px dashed var(--lime); }
+.lp .lp-flow b { display: block; font-size: 1.05rem; }
+.lp .lp-flow span { display: block; font-size: .88rem; line-height: 1.5; color: var(--muted); }
+
+/* Bảng */
+.lp .lp-table { padding: 0; overflow: hidden; }
+.lp .lp-table h3 { margin: 0; padding: 18px 22px 8px; }
+.lp table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.lp th, .lp td { padding: 13px 18px; text-align: left; border-top: 1px solid #e3e8da; vertical-align: top; }
+.lp thead th { border-top: 0; background: #f4f8e8; font-weight: 700; }
+.lp tbody th { font-weight: 600; }
+.lp td { color: var(--muted); }
+.lp .us { background: #f4fbdc; color: var(--ink); font-weight: 700; }
+.lp thead .us { background: var(--lime); }
+
+/* ---------- Vehicles ---------- */
+.lp .lp-vehicles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 8px; }
+.lp .lp-vcard { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.lp .lp-vcard figure { margin: 0; padding: 10px 14px 0; background: #f1f8de; border-bottom: 2px solid var(--ink); }
+.lp .lp-vcard svg { display: block; width: 100%; height: clamp(120px, 22vh, 230px); }
+.lp .lp-vbody { padding: 18px 22px 22px; }
+.lp .lp-vbody p { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--muted); }
+.lp .lp-tiers { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.lp .lp-tiers li { display: grid; grid-template-columns: 78px 1fr auto; gap: 10px; align-items: center; padding: 7px 12px; background: #f4f8e8; border-radius: 10px; font-size: .85rem; }
+.lp .lp-tiers span { color: var(--muted); }
+.lp .lp-tiers em { font-style: normal; font-weight: 800; }
+
+/* ---------- Safety ---------- */
+.lp .lp-safety { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.lp .lp-safety p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--muted); }
+.lp .lp-ico { width: 46px; height: 46px; display: grid; place-items: center; margin-bottom: 12px; border-radius: 50%; border: 2px solid var(--ink); background: var(--lime); color: var(--ink); }
+
+/* ---------- Support ---------- */
+.lp .lp-faq { display: grid; gap: 10px; max-width: 640px; }
+.lp .lp-faq details { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 0 18px; }
+.lp .lp-faq summary { cursor: pointer; padding: 13px 28px 13px 0; font-weight: 700; font-size: .95rem; list-style: none; position: relative; }
+.lp .lp-faq summary::-webkit-details-marker { display: none; }
+.lp .lp-faq summary::after { content: "+"; position: absolute; right: 0; top: 8px; font-size: 1.5rem; font-weight: 500; }
+.lp .lp-faq details[open] summary::after { content: "–"; }
+.lp .lp-faq summary:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.lp .lp-faq p { margin: 0 0 14px; font-size: .9rem; line-height: 1.6; color: var(--muted); }
+.lp .lp-card.lp-hot { background: var(--lime); box-shadow: 6px 6px 0 var(--ink); }
+.lp .lp-hot p { margin: 6px 0; }
+.lp .hotline { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; color: var(--ink); text-decoration: none; }
+.lp .mail { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 14px; font-weight: 700; color: var(--ink); }
+.lp .lp-hot .muted { color: #3b4a1d; padding-top: 12px; border-top: 2px dashed rgba(43, 43, 43, .35); }
+
+/* ---------- Chân trang (có ở mọi trang) ---------- */
+.lp .lp-foot { padding: 26px var(--pad) 14px; background: var(--ink); color: #d6dccb; border-radius: 0 0 6px 6px; }
+.lp .lp-foot-grid { display: grid; grid-template-columns: 1.4fr .8fr 1.5fr 1fr; gap: 28px; font-size: .85rem; line-height: 1.5; }
+.lp .lp-foot p { margin: 6px 0 0; }
+.lp .lp-foot h4 { margin: 0 0 8px; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--lime); }
+.lp .lp-foot a { display: block; margin-bottom: 4px; color: #fff; text-decoration: none; }
+.lp .lp-foot a:hover { text-decoration: underline; }
+.lp .lp-foot-logo { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 1.1rem; }
+.lp .lp-foot .foot-hot { font-size: 1.5rem; font-weight: 800; color: var(--lime); }
+.lp .lp-copyright { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .15); font-size: .78rem; color: #a9b39a; }
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 1000px) {
+  .lp .lp-split, .lp .lp-about, .lp .lp-two { grid-template-columns: 1fr; }
+  .lp .lp-vehicles { grid-template-columns: 1fr; }
+  .lp .lp-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp .lp-flow li::after { display: none; }
+  .lp .lp-foot-grid { grid-template-columns: 1fr 1fr; }
+  .lp .lp-art svg { max-height: 340px; }
+}
+@media (max-width: 600px) {
+  .lp .lp-points, .lp .lp-safety, .lp .lp-flow, .lp .lp-stats, .lp .lp-foot-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-main { animation: none; } .lp .lp-cta button, .lp .btn { transition: none; } }

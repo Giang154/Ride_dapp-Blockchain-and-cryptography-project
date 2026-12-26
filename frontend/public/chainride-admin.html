@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChainRide Admin – Quản trị</title>
+<meta name="claude:search" content="Trang quản trị ChainRide nối trực tiếp với hợp đồng RideEscrow trên Sepolia: đăng nhập, kết nối ví MetaMask của admin, duyệt đơn đăng ký tài xế, xử lý khiếu nại và tình huống khẩn cấp, xem phân tích chuyến đi và dòng tiền escrow, quản lý ngân quỹ doanh nghiệp. Tông xanh lá và xanh chanh, có chế độ tối.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<style>
+:root{--frame:#8ab82a;--bg:#fafafa;--card:#fff;--ink:#1b1b1b;--mut:#5d625a;--line:#e3e6dc;--pri:#0b7a2b;--pri-ink:#fff;--lime:#a8dc2a;--coral:#f0584a;--red:#e5301f;--dark:#2b2b2b;--soft:#f1f5e6;--warn:#e0a100;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--frame:#4c6b12;--bg:#161a14;--card:#1f251c;--ink:#eef2e8;--mut:#a5ad9a;--line:#323a2d;--pri:#2fbf55;--pri-ink:#06210f;--soft:#27311f;--dark:#0e110c}}
+:root[data-theme="dark"]{--frame:#4c6b12;--bg:#161a14;--card:#1f251c;--ink:#eef2e8;--mut:#a5ad9a;--line:#323a2d;--pri:#2fbf55;--pri-ink:#06210f;--soft:#27311f;--dark:#0e110c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.5 "Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px}
+.shell{max-width:1180px;margin:0 auto;background:var(--bg);border-radius:18px;overflow:hidden}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 24px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:22px}.brand small{font-size:12px;background:var(--lime);color:#1b2b00;border-radius:999px;padding:2px 9px;font-weight:800}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:0 auto}
+nav button{border:0;background:transparent;color:var(--ink);padding:10px 15px;border-radius:999px;font:800 12.5px inherit;letter-spacing:.09em;text-transform:uppercase;cursor:pointer}
+nav button.on{background:var(--coral);color:#fff}nav i{font-style:normal;background:var(--red);color:#fff;border-radius:99px;padding:0 7px;margin-left:5px;font-size:11px}
+.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.btn{border:0;background:var(--pri);color:var(--pri-ink);padding:10px 18px;border-radius:999px;font:800 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}.btn.sm{padding:6px 13px;font-size:13px}.btn.bad{background:var(--red);color:#fff}.btn.coral{background:var(--coral);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lime);margin-right:7px}
+main{padding:8px 24px 28px}
+h1{font-size:34px;line-height:1.15;margin:8px 0 14px;font-weight:900;display:inline-block;background:linear-gradient(transparent 58%,var(--lime) 58%)}
+h2{margin:0 0 6px;font-size:19px;font-weight:800}h3{margin:0 0 8px;font-size:16px;font-weight:800}
+.mut{color:var(--mut);font-size:13.5px}a{color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}.card.alertc{border-left:6px solid var(--red)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.kpi span{font-size:12.5px;font-weight:700;color:var(--mut);display:block}.kpi b{font-size:22px;font-weight:900;display:block;line-height:1.3}.kpi small{color:var(--mut);font-size:12.5px}
+.tag{display:inline-block;padding:2px 11px;border-radius:999px;font-size:12px;font-weight:800;background:var(--soft);color:var(--ink)}.tag.ok{background:var(--pri);color:var(--pri-ink)}.tag.bad{background:var(--red);color:#fff}.tag.warn{background:var(--warn);color:#201800}
+.kv{display:grid;grid-template-columns:104px 1fr;gap:3px 10px;font-size:14px;margin:8px 0}.kv>span:nth-child(odd){color:var(--mut)}
+input,select,textarea{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 14px inherit}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:10px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;margin:2px 0 6px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}svg.ch{width:100%;height:auto;display:block}
+.hb{display:grid;grid-template-columns:110px 1fr 104px;gap:8px;align-items:center;font-size:13.5px;margin:7px 0}.hb div{background:var(--soft);border-radius:99px;height:12px}.hb div i{display:block;height:12px;border-radius:99px;background:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-bottom:2px solid var(--line)}td{padding:9px 8px;border-bottom:1px solid var(--line)}.sc{overflow-x:auto}
+.banner{background:var(--red);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-weight:800}.banner .btn{background:#fff;color:var(--red)}
+.log{font-size:13px;color:var(--mut);margin:6px 0 0}.center{max-width:460px;margin:30px auto;padding:0 12px}
+footer{background:var(--dark);color:#d8dccf;padding:22px 24px;display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;font-size:14px}footer h4{margin:0 0 4px;color:var(--lime);letter-spacing:.1em;font-size:12.5px;text-transform:uppercase}footer b{color:var(--lime);font-size:26px;font-weight:900}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--dark);color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;max-width:92vw;display:none;z-index:9}
+@media (max-width:700px){main,.top{padding-left:14px;padding-right:14px}h1{font-size:26px}nav{margin:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <header class="top"><div class="brand"><svg width="22" height="28" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 30 12 30s12-10 12-18.3C24 5.2 18.6 0 12 0z" fill="#e5301f"/><circle cx="12" cy="11.5" r="4.5" fill="#fff"/></svg>ChainRide <small>Admin</small></div><nav id="nav"></nav><div class="right" id="right"></div></header>
+ <main id="app"></main>
+ <footer><div><h4>ChainRide Admin</h4>Mọi thao tác ghi dữ liệu là giao dịch trên mạng thử nghiệm Sepolia,<br>ký bằng ví MetaMask của admin. Không dùng tiền thật.</div><div><h4>Đường dây hỗ trợ</h4><b>1900 0000</b></div></footer>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const SEP=11155111,DAY=864e5,T_D="tuple(address wallet,uint8 status,uint8 vehicle,bytes32 docHash,uint256 ratingSum,uint256 ratingCount)",T_R="tuple(address passenger,address driver,uint256 fare,uint256 cancelFee,uint256 window,uint256 finishedAt,bytes32 tripHash,uint32 meters,uint32 mins,uint8 vehicle,uint8 status,uint64 createdAt,uint64 updatedAt,uint256 toDriver)",T_C="tuple(uint256 rideId,address filer,uint8 category,uint8 status,uint64 createdAt,string detail,string resolution)",T_E="tuple(uint256 rideId,address reporter,uint8 category,uint8 status,uint64 createdAt,string location,string note)";
+const ABI=["function admin() view returns (address)","function baseFare() view returns (uint256)","function perKm() view returns (uint256)","function perMinute() view returns (uint256)","function surcharge() view returns (uint256)","function cancelFeePercent() view returns (uint256)","function confirmWindow() view returns (uint256)","function multiplier(uint256) view returns (uint256)","function rideCount() view returns (uint256)","function treasury() view returns (uint256)","function escrowLocked() view returns (uint256)","function driverCount() view returns (uint256)","function complaintCount() view returns (uint256)","function emergencyCount() view returns (uint256)",
+`function getDrivers(uint256,uint256) view returns (${T_D}[])`,`function getRides(uint256,uint256) view returns (${T_R}[])`,`function getComplaints(uint256,uint256) view returns (${T_C}[])`,`function getEmergencies(uint256,uint256) view returns (${T_E}[])`,
+"function reviewDriver(address,bool)","function resolve(uint256,bool)","function setPricing(uint256,uint256,uint256,uint256)","function setMultiplier(uint8,uint256)","function setRules(uint256,uint256)","function handleComplaint(uint256)","function closeComplaint(uint256,string)","function updateEmergency(uint256,bool,string)","function withdrawTreasury(address,uint256)","function payReward(address,uint256,string)"];
+const VT=["Xe máy","Xe máy Plus","Xe 4 chỗ","Xe 4 chỗ Plus","Xe 4 chỗ Premium","Xe 7 chỗ","Xe 7 chỗ Premium"],CT=["Tài xế đến trễ","Tài xế không đến","Tính sai cước","Thái độ không phù hợp","Lái xe nguy hiểm","Mất đồ trên xe","Hoàn tiền escrow","Khách không đến điểm đón"],ET=["Tai nạn giao thông","Bị đe doạ / tấn công","Sự cố sức khoẻ","Tài xế đi sai lộ trình","Xe hỏng giữa đường","Khác"];
+const RS=["–","Đã đặt","Tài xế đã nhận","Tài xế đã đến","Đang chạy","Chờ khách xác nhận","Tranh chấp","Hoàn tất","Đã huỷ","Admin đã xử lý"],DS=[["Chưa đăng ký",""],["Chờ duyệt","warn"],["Đã duyệt","ok"],["Từ chối / thu hồi","bad"]],CS=[["Mới","bad"],["Đang xử lý","warn"],["Đã đóng","ok"]];
+const $=i=>document.getElementById(i),v=i=>($(i)?.value||"").trim();
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fe=w=>(+ethers.formatEther(w)).toFixed(4).replace(".",",")+" ETH",fn=w=>+ethers.formatEther(w);
+const sh=a=>a.slice(0,6)+"…"+a.slice(-4),lk=a=>`<a href="https://sepolia.etherscan.io/address/${a}" target="_blank" rel="noopener">${sh(a)}</a>`;
+const code=id=>"#"+id,agoT=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?"vừa xong":m<60?m+" phút trước":m<1440?Math.floor(m/60)+" giờ trước":Math.floor(m/1440)+" ngày trước"};
+const toast=m=>{const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",5000)};
+const pe=s=>ethers.parseEther(s.replace(",","."));
+let authed=false,tab="dash",range=14,busy=false,addr="",W={addr:"",chain:0,provider:null,signer:null},D=null;
+try{authed=sessionStorage.getItem("cr:adm")==="1";addr=localStorage.getItem("cr:contract")||""}catch{}
+const ct=w=>new ethers.Contract(addr,ABI,w?W.signer:W.provider);
+
+/* ---------- ví & hợp đồng ---------- */
+async function initWallet(){
+ if(!window.ethereum||!window.ethers)return;
+ W.provider=new ethers.BrowserProvider(window.ethereum);W.chain=Number((await W.provider.getNetwork()).chainId);
+ const a=await W.provider.listAccounts();W.signer=a[0]||null;W.addr=a[0]?.address||"";
+ if(W.addr&&W.chain===SEP&&addr)await refresh(true);else render()}
+async function connect(){
+ if(!window.ethereum){toast("Không tìm thấy MetaMask. Hãy cài tiện ích MetaMask rồi tải lại trang.");return}
+ try{await window.ethereum.request({method:"eth_requestAccounts"});await initWallet()}catch{toast("Bạn đã từ chối kết nối ví.")}}
+async function load(){
+ if(await W.provider.getCode(addr)==="0x")throw new Error("Không có hợp đồng tại địa chỉ này trên Sepolia.");
+ const c=ct(),[adm,rc,tr,es,dc,cmc,emc,base,pk,pm,sc,cf,cw]=await Promise.all([c.admin(),c.rideCount(),c.treasury(),c.escrowLocked(),c.driverCount(),c.complaintCount(),c.emergencyCount(),c.baseFare(),c.perKm(),c.perMinute(),c.surcharge(),c.cancelFeePercent(),c.confirmWindow()]);
+ const mult=await Promise.all(VT.map((_,i)=>c.multiplier(i))),[dr,rd,cp,em]=await Promise.all([c.getDrivers(0,dc),c.getRides(1,rc),c.getComplaints(1,cmc),c.getEmergencies(1,emc)]),bal=await W.provider.getBalance(addr);
+ return{admin:adm,isAdmin:adm.toLowerCase()===W.addr.toLowerCase(),tr,es,bal,base,pk,pm,sc,cf:Number(cf),cw:Number(cw),mult:mult.map(Number),
+  drivers:dr.map(d=>({a:d.wallet,st:Number(d.status),veh:Number(d.vehicle),doc:d.docHash,rs:Number(d.ratingSum),rc:Number(d.ratingCount)})),
+  rides:rd.map((r,i)=>({id:1+i,p:r.passenger,d:r.driver,fare:r.fare,km:Number(r.meters)/1000,mins:Number(r.mins),veh:Number(r.vehicle),st:Number(r.status),cr:Number(r.createdAt)*1000,up:Number(r.updatedAt)*1000,paid:r.toDriver})),
+  cmp:cp.map((x,i)=>({id:1+i,ride:Number(x.rideId),by:x.filer,cat:Number(x.category),st:Number(x.status),t:Number(x.createdAt)*1000,text:x.detail,res:x.resolution})),
+  emg:em.map((x,i)=>({id:1+i,ride:Number(x.rideId),by:x.reporter,cat:Number(x.category),st:Number(x.status),t:Number(x.createdAt)*1000,loc:x.location,note:x.note}))}}
+async function refresh(force){
+ if(!addr||!W.addr||W.chain!==SEP)return;
+ try{const d=await load(),s=[d.drivers.map(x=>x.st),d.rides.map(x=>x.st),d.cmp.map(x=>x.st),d.emg.map(x=>x.st),d.tr,d.es,d.isAdmin].join("|");
+  const ch=force||!D||D.sig!==s;d.sig=s;D=d;if(ch)render()}catch(e){toast(e.message.slice(0,120));D=null}}
+async function tx(label,f){
+ if(busy)return;busy=true;toast("Mở MetaMask để ký giao dịch…");
+ try{const r=await f(ct(true));toast("Đã gửi, đang chờ mạng xác nhận…");await r.wait();toast(label+": thành công.")}
+ catch(e){toast(e.code==="ACTION_REJECTED"?"Bạn đã huỷ giao dịch.":(e.reason||e.shortMessage||e.message).slice(0,140))}
+ busy=false;await refresh(true)}
+if(window.ethereum?.on){window.ethereum.on("accountsChanged",()=>{D=null;initWallet()});window.ethereum.on("chainChanged",()=>{D=null;initWallet()})}
+
+/* ---------- biểu đồ ---------- */
+function chart(labels,series,stack,fmt){
+ const Wd=680,H=220,L=40,B=26,T=10,pw=Wd-L-6,ph=H-B-T,n=labels.length;let max=0;
+ for(let i=0;i<n;i++){const a=series.map(s=>s.v[i]);max=Math.max(max,stack?a.reduce((x,y)=>x+y,0):Math.max(...a))}
+ const raw=(max||1)/4,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(m=>m*mag>=raw)*mag;max=Math.ceil((max||1)/step)*step;
+ const y=q=>T+ph-ph*q/max,gw=pw/n;let g="";
+ for(let q=0;q<=max+1e-9;q+=step)g+=`<line x1="${L}" x2="${Wd-6}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="${L-6}" y="${y(q)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${fmt(q)}</text>`;
+ for(let i=0;i<n;i++){let acc=0;const bw=stack?gw*.62:gw*.72/series.length,bx=L+gw*i+(stack?gw*.19:gw*.14);
+  series.forEach((s,k)=>{const q=s.v[i],x=stack?bx:bx+k*bw,yy=stack?y(acc+q):y(q);acc+=q;if(q>0)g+=`<rect x="${x}" y="${yy}" width="${Math.max(bw-1,1)}" height="${ph*q/max}" rx="2" fill="${s.c}"><title>${labels[i]} · ${s.n}: ${fmt(q)}</title></rect>`});
+  if(i%Math.ceil(n/8)===0||i===n-1)g+=`<text x="${L+gw*i+gw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${labels[i]}</text>`}
+ return `<div class="leg">${series.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join("")}</div><svg class="ch" viewBox="0 0 ${Wd} ${H}" role="img">${g}</svg>`}
+const dk=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const short=q=>(Math.round(q*1e6)/1e6).toFixed(q&&q<.1?3:2).replace(".",",");
+
+
+
+/* ---------- các màn hình ---------- */
+const ride=id=>D.rides.find(r=>r.id===id),drv=a=>D.drivers.find(d=>d.a.toLowerCase()===a.toLowerCase());
+function who(r){if(!r)return "";const d=r.d!=="0x0000000000000000000000000000000000000000";return `<div class="kv"><span>Chuyến</span><b>${code(r.id)} · ${VT[r.veh]} · ${r.km.toFixed(1)} km · ${fe(r.fare)} · ${RS[r.st]}</b><span>Tài xế</span><span>${d?lk(r.d):"chưa có"}</span><span>Khách</span><span>${lk(r.p)}</span></div>`}
+const locHtml=s=>{const m=/^\s*(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)\s*$/.exec(s);return m?`<a href="https://www.openstreetmap.org/?mlat=${m[1]}&mlon=${m[3]}#map=16/${m[1]}/${m[3]}" target="_blank" rel="noopener">${esc(s)} (xem bản đồ)</a>`:esc(s)};
+function dash(){
+ const ds=Array.from({length:range},(_,i)=>dk(Date.now()-(range-1-i)*DAY)),ws=ds[0],R=D.rides,idx=ts=>ds.indexOf(dk(ts)),S=a=>a.reduce((s,t)=>s+t.fare,0n),P=a=>a.reduce((s,t)=>s+t.paid,0n);
+ const inW=R.filter(r=>r.cr>=ws),done=inW.filter(r=>r.st===7),canc=inW.filter(r=>r.st===8||r.st===9),act=inW.filter(r=>r.st>=1&&r.st<=6);
+ const closed=R.filter(r=>r.st>=7&&r.up>=ws),paid=closed,ref=closed.filter(r=>r.fare>r.paid),emN=D.emg.filter(e=>e.st===0).length;
+ const K=[["Tổng số chuyến",inW.length,`${done.length} hoàn tất · ${canc.length} huỷ/xử lý · ${act.length} đang diễn ra`],["Tỷ lệ hoàn tất",done.length+canc.length?Math.round(done.length/(done.length+canc.length)*100)+"%":"–","Không tính chuyến đang diễn ra"],["Tiền thu vào escrow",fe(S(inW)),"Cước khách đã ký quỹ"],["Đã chuyển cho tài xế",fe(P(paid)),"Theo số tiền ghi trên hợp đồng"],["Đang giữ trong escrow",fe(D.es),"Chuyến chưa đóng"],["Ngân quỹ doanh nghiệp",fe(D.tr),"Chỉ admin được rút"],["Đã hoàn cho khách",fe(S(ref)-P(ref)),`${ref.length} chuyến (gồm cả phí huỷ trừ đi)`],["Cước trung bình",done.length?fe(S(done)/BigInt(done.length)):"–",done.length?`${(done.reduce((s,t)=>s+t.km,0)/done.length).toFixed(1)} km / chuyến`:""]];
+ const lab=ds.map(d=>{const x=new Date(d);return x.getDate()+"/"+(x.getMonth()+1)}),z=()=>ds.map(()=>0),a=z(),b=z(),c=z(),col=z(),pd=z(),rf=z();
+ inW.forEach(r=>{const i=idx(r.cr);if(i<0)return;(r.st===7?a:r.st>=8?b:c)[i]++;col[i]+=fn(r.fare)});
+ closed.forEach(r=>{const i=idx(r.up);if(i<0)return;pd[i]+=fn(r.paid);rf[i]+=fn(r.fare-r.paid)});
+ const vt=VT.map((n,i)=>[n,P(done.filter(r=>r.veh===i))]),mx=vt.reduce((m,x)=>x[1]>m?x[1]:m,1n);
+ return `${emN?`<div class="banner"><span>🚨 ${emN} tình huống khẩn cấp đang chờ xử lý</span><button class="btn sm" data-act="tab" data-v="emg">Xử lý ngay</button></div>`:""}
+ <div class="row"><h1>Bảng điều khiển</h1><label style="width:180px;margin:0">Kỳ xem<select data-act="range">${[7,14,30].map(n=>`<option value="${n}" ${n===range?"selected":""}>${n} ngày gần nhất</option>`).join("")}</select></label></div>
+ <p class="mut" style="margin:0 0 10px">Số liệu đọc trực tiếp từ hợp đồng RideEscrow. Mọi số tiền tính bằng ETH trên Sepolia.</p>
+ <div class="grid">${K.map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join("")}</div>
+ <div class="g2" style="margin-top:12px"><div class="card"><h3>Số chuyến mỗi ngày</h3>${chart(lab,[{n:"Hoàn tất",c:"#0b7a2b",v:a},{n:"Huỷ / admin xử lý",c:"#f0584a",v:b},{n:"Đang diễn ra",c:"#a8dc2a",v:c}],true,q=>q)}</div>
+ <div class="card"><h3>Dòng tiền mỗi ngày (ETH)</h3>${chart(lab,[{n:"Thu vào",c:"#0b7a2b",v:col},{n:"Chuyển tài xế",c:"#a8dc2a",v:pd},{n:"Hoàn khách",c:"#f0584a",v:rf}],false,short)}</div></div>
+ <div class="g2"><div class="card"><h3>Doanh thu tài xế theo loại xe (ETH)</h3>${vt.map(([n,s])=>`<div class="hb"><span>${n}</span><div><i style="width:${Number(s*100n/mx)}%"></i></div><b>${short(fn(s))} ETH</b></div>`).join("")}</div>
+ <div class="card"><h3>Việc cần xử lý</h3><div class="kv"><span>Khẩn cấp</span><b>${D.emg.filter(e=>e.st<2).length} ca đang mở</b><span>Khiếu nại</span><b>${D.cmp.filter(x=>x.st<2).length} ca đang mở</b><span>Hồ sơ tài xế</span><b>${D.drivers.filter(d=>d.st===1).length} chờ duyệt</b><span>Tranh chấp</span><b>${R.filter(r=>r.st===6).length} chuyến đang đóng băng</b></div></div></div>`}
+function emg(){const L=D.emg.slice().sort((x,y)=>(x.st===2)-(y.st===2)||x.st-y.st||y.t-x.t);
+ return `<h1>Tình huống khẩn cấp</h1><p class="mut">Nếu có người bị thương hoặc nguy hiểm tính mạng, gọi ngay 113 (Công an), 114 (Cứu hoả, cứu nạn) hoặc 115 (Cấp cứu). Họ tên và số điện thoại nằm ở dữ liệu của web chính, tại đây hiển thị ví và vị trí do người báo gửi lên.</p>
+ ${L.length?L.map(e=>{const r=ride(e.ride),s=CS[e.st];return `<div class="card ${e.st<2?"alertc":""}"><div class="row"><b style="font-size:17px">🚨 ${ET[e.cat]||"Khác"}</b><span><span class="tag ${s[1]}">${s[0]}</span> <span class="mut">${agoT(e.t)}</span></span></div>${who(r)}<div class="kv"><span>Người báo</span><span>${lk(e.by)}</span><span>Vị trí</span><span>${locHtml(e.loc)}</span>${e.note?`<span>Ghi chú</span><span>${esc(e.note)}</span>`:""}</div>
+ ${e.st<2?`<div class="row" style="margin-top:8px"><input id="ne${e.id}" placeholder="Ghi chú / kết quả xử lý" style="flex:1;min-width:200px">${e.st===0?`<button class="btn sm ghost" data-act="etake" data-id="${e.id}">Nhận xử lý</button>`:""}<button class="btn sm" data-act="eclose" data-id="${e.id}">Đóng ca</button></div>`:""}</div>`}).join(""):`<div class="card mut">Chưa có tình huống khẩn cấp nào được báo.</div>`}`}
+function cmp(){const L=D.cmp.slice().sort((x,y)=>(x.st===2)-(y.st===2)||x.st-y.st||y.t-x.t),dis=D.rides.filter(r=>r.st===6);
+ return `<h1>Khiếu nại</h1><h2>Chuyến đang tranh chấp (${dis.length})</h2>${dis.length?dis.map(r=>`<div class="card alertc">${who(r)}<div class="row"><span class="mut">Tiền cước đang bị đóng băng trong hợp đồng.</span><div class="row"><button class="btn sm ghost" data-act="resolve" data-id="${r.id}" data-pay="0">Hoàn tiền cho khách</button><button class="btn sm ghost" data-act="resolve" data-id="${r.id}" data-pay="1">Chi trả cho tài xế</button></div></div></div>`).join(""):`<div class="card mut">Không có chuyến nào đang tranh chấp.</div>`}
+ <h2 style="margin-top:18px">Danh sách khiếu nại</h2>${L.length?L.map(x=>{const r=ride(x.ride),s=CS[x.st];return `<div class="card"><div class="row"><b style="font-size:17px">${CT[x.cat]||"Khác"}</b><span><span class="tag ${s[1]}">${s[0]}</span> <span class="mut">${agoT(x.t)}</span></span></div>${who(r)}<div class="kv"><span>Người gửi</span><span>${lk(x.by)}</span><span>Nội dung</span><span>${esc(x.text)}</span>${x.res?`<span>Kết quả</span><span>${esc(x.res)}</span>`:""}</div>
+ ${x.st<2?`<div class="row" style="margin-top:8px"><input id="nc${x.id}" placeholder="Kết quả xử lý (bắt buộc khi đóng)" style="flex:1;min-width:200px">${x.st===0?`<button class="btn sm ghost" data-act="ctake" data-id="${x.id}">Nhận xử lý</button>`:""}<button class="btn sm" data-act="cclose" data-id="${x.id}">Đóng khiếu nại</button></div>`:""}</div>`}).join(""):`<div class="card mut">Chưa có khiếu nại nào.</div>`}`}
+function drivers(){const pend=D.drivers.filter(d=>d.st===1),rest=D.drivers.filter(d=>d.st!==1);
+ return `<h1>Tài xế</h1><h2>Hồ sơ chờ duyệt (${pend.length})</h2>${pend.length?pend.map(d=>`<div class="card"><div class="row"><div><b style="font-size:17px">${VT[d.veh]}</b> <span class="tag warn">Chờ duyệt</span><div class="mut">Ví ${lk(d.a)} · mã băm hồ sơ ${d.doc.slice(0,10)}…</div></div><div class="row"><button class="btn sm" data-act="appr" data-a="${d.a}" data-ok="1">Phê duyệt</button><button class="btn sm bad" data-act="appr" data-a="${d.a}" data-ok="0">Từ chối</button></div></div></div>`).join(""):`<div class="card mut">Không có hồ sơ nào đang chờ duyệt. Khi tài xế đăng ký trên web chính, hồ sơ sẽ hiện ở đây.</div>`}
+ <h2 style="margin-top:18px">Tất cả tài xế</h2><div class="card sc"><table><tr><th>Ví</th><th>Loại xe</th><th>Đánh giá</th><th>Trạng thái</th><th></th></tr>${rest.map(d=>{const s=DS[d.st];return `<tr><td>${lk(d.a)}</td><td>${VT[d.veh]}</td><td>${d.rc?(d.rs/d.rc).toFixed(1)+" ★ ("+d.rc+")":"–"}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><button class="btn sm ghost" data-act="appr" data-a="${d.a}" data-ok="${d.st===2?0:1}">${d.st===2?"Thu hồi quyền":"Duyệt lại"}</button></td></tr>`}).join("")||`<tr><td colspan="5" class="mut">Chưa có tài xế.</td></tr>`}</table></div>
+ <p class="mut">Họ tên, số điện thoại và giấy tờ gốc nằm ở dữ liệu của web chính. Hợp đồng chỉ lưu mã băm hồ sơ để đối chiếu.</p>`}
+function vault(){return `<h1>Ngân quỹ &amp; cấu hình</h1><div class="grid"><div class="kpi"><span>Ngân quỹ doanh nghiệp</span><b>${fe(D.tr)}</b><small>Rút hoặc chi thưởng được</small></div><div class="kpi"><span>Tiền cước đang giữ</span><b>${fe(D.es)}</b><small>Của khách và tài xế, không rút được</small></div><div class="kpi"><span>Số dư hợp đồng</span><b>${fe(D.bal)}</b><small>Gồm ngân quỹ, escrow và tiền chờ rút</small></div></div>
+ <div class="g2" style="margin-top:12px"><div class="card"><h3>Nạp ngân quỹ</h3><label>Số ETH<input id="f1" inputmode="decimal" placeholder="0,1"></label><button class="btn" data-act="fund">Nạp từ ví đang kết nối</button></div>
+ <div class="card"><h3>Rút ngân quỹ về ví</h3><label>Địa chỉ nhận<input id="w1" value="${W.addr}"></label><label>Số ETH<input id="w2" inputmode="decimal" placeholder="0,05"></label><button class="btn" data-act="wd">Rút tiền</button></div>
+ <div class="card"><h3>Chi thưởng / hoa hồng / bồi thường</h3><label>Địa chỉ ví nhận<input id="r1" placeholder="0x… (khách hoặc tài xế)"></label><label>Số ETH<input id="r2" inputmode="decimal"></label><label>Lý do<input id="r3" placeholder="Khuyến mãi cuối năm"></label><button class="btn" data-act="reward">Chi từ ngân quỹ</button><p class="mut">Người nhận tự bấm rút trên web chính.</p></div>
+ <div class="card"><h3>Giá cước (ETH)</h3><label>Phí mở chuyến<input id="g0" value="${ethers.formatEther(D.base)}"></label><label>Mỗi km<input id="g1" value="${ethers.formatEther(D.pk)}"></label><label>Mỗi phút<input id="g2" value="${ethers.formatEther(D.pm)}"></label><label>Phụ phí<input id="g3" value="${ethers.formatEther(D.sc)}"></label><button class="btn" data-act="pricing">Lưu giá cước</button></div>
+ <div class="card"><h3>Hệ số theo loại xe (%)</h3>${VT.map((n,i)=>`<div class="row" style="margin-bottom:6px"><span style="flex:1">${n}</span><input id="m${i}" value="${D.mult[i]}" style="width:90px"><button class="btn sm ghost" data-act="mult" data-id="${i}">Lưu</button></div>`).join("")}</div>
+ <div class="card"><h3>Quy định huỷ chuyến &amp; xác nhận</h3><label>Phí huỷ khi tài xế đã đến (%, tối đa 30)<input id="u1" value="${D.cf}"></label><label>Thời gian khách xác nhận (phút, 1 – 10080)<input id="u2" value="${D.cw/60}"></label><button class="btn" data-act="rules">Lưu quy định</button></div></div>`}
+
+function gate(){
+ if(!authed)return `<div class="center"><h1>Đăng nhập quản trị</h1><div class="card"><label>Tên đăng nhập<input id="au" autocomplete="username"></label><label>Mật khẩu<input id="ap" type="password" autocomplete="current-password"></label><p id="lerr" class="mut" role="alert" style="color:var(--red);min-height:20px;margin:0 0 8px"></p><button class="btn" style="width:100%" data-act="login">Đăng nhập</button><p class="mut" style="margin:10px 0 0">Bước 1 trong 2. Sau đó bạn kết nối ví MetaMask của admin. Quyền thật do hợp đồng quyết định: chỉ ví đã deploy hợp đồng mới duyệt, hoàn tiền hay rút được.</p></div></div>`;
+ if(!window.ethers)return `<div class="center"><div class="card">Không tải được thư viện ethers. Kiểm tra kết nối mạng rồi tải lại trang.</div></div>`;
+ if(!addr)return `<div class="center"><h1>Kết nối hợp đồng</h1><div class="card"><label>Địa chỉ hợp đồng RideEscrow trên Sepolia<input id="ad" placeholder="0x…"></label><button class="btn" style="width:100%" data-act="saveaddr">Lưu địa chỉ</button><p class="mut" style="margin:10px 0 0">Là địa chỉ trong <code>deployed.json</code> của web chính. Hai web phải dùng cùng địa chỉ này.</p></div></div>`;
+ if(!W.addr)return `<div class="center"><h1>Kết nối ví</h1><div class="card"><p>Kết nối ví MetaMask của admin để tiếp tục. Ví này ký mọi thao tác duyệt, hoàn tiền và rút ngân quỹ.</p><button class="btn" style="width:100%" data-act="connect">Kết nối MetaMask</button></div></div>`;
+ if(W.chain!==SEP)return `<div class="center"><h1>Sai mạng</h1><div class="card"><p>Ví đang ở mạng khác. ChainRide chạy trên mạng thử nghiệm Sepolia.</p><button class="btn" style="width:100%" data-act="chain">Chuyển sang Sepolia</button></div></div>`;
+ if(!D)return `<div class="center"><div class="card">Đang đọc dữ liệu từ hợp đồng…<br><button class="btn sm ghost" style="margin-top:10px" data-act="changeaddr">Đổi địa chỉ hợp đồng</button></div></div>`;
+ if(!D.isAdmin)return `<div class="center"><h1>Không có quyền</h1><div class="card"><p>Ví ${lk(W.addr)} không phải admin của hợp đồng này. Admin là ví ${lk(D.admin)}. Hãy đổi sang ví admin trong MetaMask.</p><button class="btn sm ghost" data-act="changeaddr">Đổi địa chỉ hợp đồng</button></div></div>`;
+ return null}
+function render(){
+ const g=gate(),nav=$("nav"),right=$("right");
+ if(!authed){nav.innerHTML="";right.innerHTML=""}
+ else right.innerHTML=(W.addr?`<button class="btn ghost" data-act="refresh" title="Tải lại dữ liệu"><span class="dot"></span>${sh(W.addr)}${D?.isAdmin?" · admin":""}</button>`:`<button class="btn" data-act="connect">Kết nối ví</button>`)+`<button class="btn ghost" data-act="logout">Đăng xuất</button>`;
+ if(g){nav.innerHTML="";$("app").innerHTML=g;return}
+ const em=D.emg.filter(e=>e.st<2).length,cm=D.cmp.filter(x=>x.st<2).length+D.rides.filter(r=>r.st===6).length,dp=D.drivers.filter(d=>d.st===1).length;
+ nav.innerHTML=[["dash","Tổng quan",0],["emg","Khẩn cấp",em],["cmp","Khiếu nại",cm],["drv","Tài xế",dp],["vault","Ngân quỹ",0]].map(([k,t,n])=>`<button class="${tab===k?"on":""}" data-act="tab" data-v="${k}">${t}${n?`<i>${n}</i>`:""}</button>`).join("");
+ $("app").innerHTML=tab==="dash"?dash():tab==="emg"?emg():tab==="cmp"?cmp():tab==="drv"?drivers():vault()}
+
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.act,id=+b.dataset.id,ok=b.dataset.ok==="1";
+ try{
+ if(a==="tab"){tab=b.dataset.v}
+ else if(a==="login"){if(v("au")==="admin"&&$("ap").value==="Admin123"){authed=true;try{sessionStorage.setItem("cr:adm","1")}catch{}await initWallet()}else{$("lerr").textContent="Sai tên đăng nhập hoặc mật khẩu.";return}}
+ else if(a==="logout"){authed=false;D=null;try{sessionStorage.removeItem("cr:adm")}catch{}}
+ else if(a==="connect")return connect();
+ else if(a==="chain"){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0xaa36a7"}]})}catch{toast("Hãy chọn mạng Sepolia trong MetaMask.")}return}
+ else if(a==="saveaddr"){if(!ethers.isAddress(v("ad"))){toast("Địa chỉ hợp đồng không hợp lệ.");return}addr=v("ad");try{localStorage.setItem("cr:contract",addr)}catch{}await initWallet();return}
+ else if(a==="changeaddr"){addr="";D=null;try{localStorage.removeItem("cr:contract")}catch{}}
+ else if(a==="refresh")return refresh(true);
+ else if(a==="appr")return tx(ok?"Phê duyệt tài xế":"Từ chối / thu hồi quyền",c=>c.reviewDriver(b.dataset.a,ok));
+ else if(a==="resolve"){const pay=b.dataset.pay==="1";return tx(pay?"Chi trả cho tài xế":"Hoàn tiền cho khách",c=>c.resolve(id,pay))}
+ else if(a==="ctake")return tx("Nhận xử lý khiếu nại",c=>c.handleComplaint(id));
+ else if(a==="cclose"){if(!v("nc"+id)){toast("Vui lòng nhập kết quả xử lý.");return}return tx("Đóng khiếu nại",c=>c.closeComplaint(id,v("nc"+id)))}
+ else if(a==="etake")return tx("Nhận xử lý ca khẩn cấp",c=>c.updateEmergency(id,false,v("ne"+id)||"Admin đã nhận xử lý"));
+ else if(a==="eclose"){if(!v("ne"+id)){toast("Vui lòng nhập ghi chú kết quả.");return}return tx("Đóng ca khẩn cấp",c=>c.updateEmergency(id,true,v("ne"+id)))}
+ else if(a==="fund")return tx("Nạp ngân quỹ",()=>W.signer.sendTransaction({to:addr,value:pe(v("f1"))}));
+ else if(a==="wd"){if(!ethers.isAddress(v("w1"))){toast("Địa chỉ nhận không hợp lệ.");return}return tx("Rút ngân quỹ",c=>c.withdrawTreasury(v("w1"),pe(v("w2"))))}
+ else if(a==="reward"){if(!ethers.isAddress(v("r1"))||!v("r3")){toast("Cần địa chỉ ví hợp lệ và lý do.");return}return tx("Chi từ ngân quỹ",c=>c.payReward(v("r1"),pe(v("r2")),v("r3")))}
+ else if(a==="pricing")return tx("Lưu giá cước",c=>c.setPricing(pe(v("g0")),pe(v("g1")),pe(v("g2")),pe(v("g3"))));
+ else if(a==="mult")return tx("Lưu hệ số "+VT[id],c=>c.setMultiplier(id,BigInt(v("m"+id))));
+ else if(a==="rules")return tx("Lưu quy định",c=>c.setRules(BigInt(v("u1")),BigInt(Math.round(parseFloat(v("u2").replace(",","."))*60))));
+ }catch(err){toast((err.shortMessage||err.message).slice(0,140));return}
+ render()});
+document.addEventListener("change",e=>{if(e.target.dataset.act==="range"){range=+e.target.value;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!authed&&(e.target.id==="au"||e.target.id==="ap"))document.querySelector('[data-act="login"]').click()});
+setInterval(()=>{if(authed&&!busy)refresh(false)},20000);
+render();if(authed)initWallet();
+</script>
+</body>
+</html>
