@@ -29,6 +29,7 @@ const STATUS = ["", "Đang tìm tài xế", "Đã nhận chuyến", "Tài xế �
 const ROLES = { rider: ["Hành khách", ["Đặt chuyến", "Lịch sử"]], driver: ["Tài xế", ["Yêu cầu chuyến", "Lịch sử"]], admin: ["Quản trị", ["Tài xế", "Tranh chấp", "Bảng giá", "Thống kê"]] };
 const EVENT_BLOCK_CHUNK = 45_000;
 const DEPLOYMENT_BLOCK = 12_401_821;
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:4000";
 const eth = (v) => `${formatEther(v)} ETH`;
 // Addresses are kept in the browser until the backend exists
 const places = (h) => { try { return localStorage.getItem(h) || "No address saved"; } catch { return "No address saved"; } };
@@ -61,7 +62,7 @@ export default function App() {
     setRole("admin");
     const token = sessionStorage.getItem("chainride_api_token");
     if (!token) return undefined;
-    fetch("http://127.0.0.1:4000/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+    fetch(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Admin session expired")))
       .then((result) => setApiUser(result.user))
       .catch(() => sessionStorage.removeItem("chainride_api_token"));
@@ -128,16 +129,20 @@ export default function App() {
       const r = await read.getRide(n - i);
       return { id: n - i, passenger: r.passenger, driver: r.driver, fare: r.fare, hash: r.tripHash, km: Number(r.meters) / 1000, min: Number(r.mins), car: Number(r.vehicle), status: Number(r.status), rated: await read.hasRated(n - i, account) };
     }));
-    let events = [];
-    try {
-      const latestBlock = await (me.readProvider || me.provider).getBlockNumber();
-      const driverFilter = read.filters.DriverUpdated();
-      for (let fromBlock = DEPLOYMENT_BLOCK; fromBlock <= latestBlock; fromBlock += EVENT_BLOCK_CHUNK) {
-        const toBlock = Math.min(fromBlock + EVENT_BLOCK_CHUNK - 1, latestBlock);
-        events.push(...await read.queryFilter(driverFilter, fromBlock, toBlock));
+    const walletDriver = role === "driver" ? await read.drivers(account) : null;
+    const currentDriver = walletDriver ? { a: account, status: Number(walletDriver[0]), car: Number(walletDriver[1]), hash: walletDriver[2] } : null;
+    const events = [];
+    if (role === "admin") {
+      try {
+        const latestBlock = await (me.readProvider || me.provider).getBlockNumber();
+        const driverFilter = read.filters.DriverUpdated();
+        for (let fromBlock = DEPLOYMENT_BLOCK; fromBlock <= latestBlock; fromBlock += EVENT_BLOCK_CHUNK) {
+          const toBlock = Math.min(fromBlock + EVENT_BLOCK_CHUNK - 1, latestBlock);
+          events.push(...await read.queryFilter(driverFilter, fromBlock, toBlock));
+        }
+      } catch (error) {
+        console.warn("Không thể đọc lịch sử tài xế từ Sepolia:", error);
       }
-    } catch (error) {
-      console.warn("Không thể đọc lịch sử tài xế từ Sepolia:", error);
     }
     const drivers = await Promise.all([...new Set(events.map((e) => e.args[0]))].map(async (a) => {
       const d = await read.drivers(a);
@@ -146,8 +151,8 @@ export default function App() {
       return { a, status: Number(d[0]), car: Number(d[1]), hash };
     }));
     const [bal, done, volume, sum, count] = await Promise.all([read.balances(account), read.completedCount(), read.totalVolume(), read.ratingSum(account), read.ratingCount(account)]);
-    setData({ rides, drivers, bal, done, volume, stars: count > 0n ? (Number(sum) / Number(count)).toFixed(1) : "None yet" });
-  }, [me]);
+    setData({ rides, drivers, currentDriver, bal, done, volume, stars: count > 0n ? (Number(sum) / Number(count)).toFixed(1) : "Chưa có" });
+  }, [me, role]);
 
   useEffect(() => {
     // Reconnect silently only if the person connected earlier in this tab. A fresh visit shows "Connect wallet".
@@ -212,8 +217,9 @@ export default function App() {
       })} />
     );
     if (role === "driver") {
-      const d = data.drivers.find((x) => x.a === me.account);
-      if (!d || d.status === 3) return <DriverApply account={me.account} contract={c} busy={busy} send={send} rejected={!!d} />;
+      const d = data.currentDriver;
+      if (!d || d.a !== me.account) return <p>Đang tải hồ sơ tài xế…</p>;
+      if (d.status === 0 || d.status === 3) return <DriverApply account={me.account} contract={c} busy={busy} send={send} rejected={d.status === 3} />;
       if (d.status === 1) return <ApplicationStatus account={me.account} car={d.car} />;
       if (tab === 1) return history;
       return active.length ? list(active) : list(data.rides.filter((r) => r.status === 1 && r.car === d.car && r.passenger !== me.account), `Chưa có yêu cầu ${CARS[d.car].toLowerCase()}.`);

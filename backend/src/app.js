@@ -25,8 +25,10 @@ function readBody(req) {
   });
 }
 
-function setCors(res) {
-  res.setHeader("Access-Control-Allow-Origin", config.corsOrigin);
+function setCors(req, res) {
+  const requestOrigin = req.headers.origin;
+  const allowedOrigins = config.corsOrigin.split(",").map((origin) => origin.trim());
+  if (requestOrigin && allowedOrigins.includes(requestOrigin)) res.setHeader("Access-Control-Allow-Origin", requestOrigin);
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Max-Age", "86400");
@@ -34,7 +36,7 @@ function setCors(res) {
 
 export function createApp() {
   return http.createServer(async (req, res) => {
-    setCors(res);
+    setCors(req, res);
     if (req.method === "OPTIONS") return res.writeHead(204).end();
 
     try {

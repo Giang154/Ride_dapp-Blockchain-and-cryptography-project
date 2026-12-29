@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { formatEther, parseEther } from "ethers";
 import { VEHICLES, short } from "./profile.js";
 
-const API = "http://127.0.0.1:4000";
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:4000";
 const money = (value) => `${Number(formatEther(value || 0n)).toFixed(4)} ETH`;
 const statusText = ["", "Đang chờ", "Đã duyệt", "Bị từ chối"];
 

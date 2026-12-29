@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { VEHICLES, PHOTO_SLOTS, licenceFits, loadProfile, profileHash, getNote, setNote, short } from "./profile.js";
 import { Icon } from "./Art.jsx";
 
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:4000";
+
 const STATUS = ["", "Pending", "Approved", "Rejected"];
 const FILTERS = [[0, "All"], [1, "Pending"], [2, "Approved"], [3, "Rejected"]];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -117,9 +119,9 @@ export default function DriversPanel({ drivers, contract, busy, send }) {
     let alive = true;
     const token = sessionStorage.getItem("chainride_api_token");
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    fetch("http://127.0.0.1:4000/api/health")
+    fetch(`${API}/api/health`)
       .then((r) => r.ok ? r.json() : Promise.reject(new Error("API unavailable")))
-      .then(() => token ? fetch("http://127.0.0.1:4000/api/admin/overview", { headers }).then((r) => r.ok ? r.json() : Promise.reject(new Error("Unauthorized"))).then((result) => result.data) : { totals: null })
+      .then(() => token ? fetch(`${API}/api/admin/overview`, { headers }).then((r) => r.ok ? r.json() : Promise.reject(new Error("Unauthorized"))).then((result) => result.data) : { totals: null })
       .then((result) => alive && setApi(result))
       .catch(() => alive && setApi(null));
     return () => { alive = false; };
